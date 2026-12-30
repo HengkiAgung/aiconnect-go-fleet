@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fleet maintenance</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
+  <style>
+    :root { color-scheme: light dark; --line: light-dark(#d9dde3, #363c45); --late: light-dark(#b3261e, #ff8f85); }
+    body { margin: 0 auto; max-width: 76rem; padding: 2rem 1.25rem; font: 1rem/1.5 system-ui, sans-serif; }
+    h1 { margin: 0; font-size: 1.6rem; }
+    main { display: grid; gap: 2rem; margin-top: 1.5rem; }
+    main > * { min-width: 0; }
+    @media (min-width: 68rem) { main { grid-template-columns: 3fr 2fr; } }
+    .table { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: .5rem .6rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th.number, td.number { text-align: right; }
+    .late { color: var(--late); font-weight: 600; }
+    aiconnect-chat { display: block; min-height: 28rem; }
+  </style>
+</head>
+<body>
+  <h1>Fleet maintenance</h1>
+  <p>Demo data: every unit and site is invented. Ask the chat, then check its answer against the table.</p>
+  <main>
+    <div class="table">
+      <table>
+        <thead><tr><th>Unit</th><th>Type</th><th>Site</th><th>Status</th><th class="number">Hour meter</th><th class="number">Service in</th></tr></thead>
+        <tbody id="units"></tbody>
+      </table>
+    </div>
+    <aiconnect-chat variant="inline" mcp="/api/mcp" heading="Fleet assistant" credit
+      system="You help a fleet maintenance planner. Read the fleet's tools before every answer about a unit, and give unit codes and engine hours exactly as the tools return them. The tools only read: say so when asked to change something. Answer in the visitor's language."
+      suggestions='["Which units are overdue for service?", "Unit apa yang sedang breakdown?", "Show the service history of EX-201"]'
+      tool-labels='{"list_units": "Reading the units", "service_due": "Checking service hours", "unit_history": "Reading the history"}'></aiconnect-chat>
+  </main>
+  <script>
+    const words = (text) => text.replaceAll('_', ' ');
+    fetch('/api/units').then((response) => response.json()).then((units) => {
+      document.getElementById('units').append(...units.map((unit) => {
+        const row = document.createElement('tr');
+        const late = unit.hoursLeft < 0;
+        const service = late ? `${-unit.hoursLeft} h overdue` : `${unit.hoursLeft} h`;
+        [unit.code, words(unit.type), unit.site, words(unit.status), unit.hourMeter.toLocaleString('en'), service]
+          .forEach((value, index) => {
+            const cell = row.insertCell();
+            cell.textContent = value;
+            cell.classList.toggle('number', index > 3);
+            cell.classList.toggle('late', index === 5 && late);
+          });
+        return row;
+      }));
+    });
+  </script>
+</body>
+</html>
