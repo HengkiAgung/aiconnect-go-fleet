@@ -2,6 +2,8 @@
 
 A fleet maintenance page with an [AI Connect](https://github.com/tensorpass/aiconnect) chat. The chat reads the fleet through an MCP server written in Go with the standard library alone. Each answer runs on the visitor's own AI account, so the server holds no provider key.
 
+![The chat names DT-102 and EX-202 as overdue, matching the table](screenshot.png)
+
 All units, sites and dates are invented.
 
 ## Run it
